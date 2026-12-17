@@ -224,7 +224,7 @@ var m = location.href.match("https://github.com/([^/]+/[^/]+)");
 var reposie = m[1]
 var apiurl = "https://api.github.com/repos/" + reposie
 fetch(apiurl)
-  .then(v => v.json()).then((v) => { console.log(v['size'] + 'KB')  })
+  .then(v => v.json()).then((v) => { console.log(v['size'] + 'KB ; created_at: ' + v['created_at'])  })
 	)
 	winshell_AddOneSendTextMenu("F12 console - Query github.com repo size", text)
 
