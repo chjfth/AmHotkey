@@ -2407,7 +2407,7 @@ evernote_InlinePaste_InitMenu()
 	dev_MenuAddItem("evernote_menuInlinePaste", "&Protohex it", fn)
 	
 	fn := Func("Evernote_PasteSingleLineWithHtmlDeco").Bind("Htmldeco_chs_translate")
-	dev_MenuAddItem("evernote_menuInlinePaste", "&Chs Translate style", fn)
+	dev_MenuAddItem("evernote_menuInlinePaste", "Chs &Translate style", fn)
 	
 	; Check if user hooking function Evernote_AddExtraInlineStyles exists, if so, call it.
 	; User normally define this function in customize.ahk
