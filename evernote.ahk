@@ -2585,8 +2585,8 @@ evernote_Deny_QuickAppskeyC()
 	
 	fxhk_DefineHotkeyCond("Appskey up", "Evernote_IsMainFrameOrSingleActive", true, "_evernote_AppskeyUp")
 	
-	fxhk_DefineHotkeyCond( "c", "Evernote_IsMainFrameOrSingleActive", false, "_evernote_key_c", false)
-	fxhk_DefineHotkeyCond("+c", "Evernote_IsMainFrameOrSingleActive", false, "_evernote_key_c", true)
+	fxhk_DefineHotkeyCond( "c", "Evernote_IsMainFrameOrSingleActive", false, "_evernote_key_c")
+;	fxhk_DefineHotkeyCond("+c", "Evernote_IsMainFrameOrSingleActive", false, "_evernote_key_c") ; Don't need this now
 }
 
 _evernote_AppskeyUp()
@@ -2595,18 +2595,18 @@ _evernote_AppskeyUp()
 ;	AmDbg0("Tick= " Evnt.AppsKey_tick64)
 }
 
-_evernote_key_c(is_shift)
+_evernote_key_c()
 {
 	ticknow := dev_GetTickCount64()
 	
-	colddown_millisec := 5000
+	colddown_millisec := 2000
 	if(ticknow - Evnt.AppsKey_tick64 < colddown_millisec)
 	{
-		dev_TooltipAutoClear("evernote.ahk: Pressing C after Appskey too quickly, ignored.")
+		dev_TooltipAutoClear(Format("evernote.ahk: Pressing C after Appskey too quickly, ignored. (cold time {}ms)", colddown_millisec), 5000)
 	}
 	else
 	{
-		devx_HookLetterRelay("c", is_shift)
+		dev_SendInput("{Blind}c")
 	}
 }
 

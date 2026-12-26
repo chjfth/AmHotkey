@@ -1868,14 +1868,16 @@ dev_PasteTextViaClipboard(usertext)
 	WinClip.Paste()
 }
 
-dev_Send(send_keys)
+dev_Send(send_keycz)
 {
-	Send % send_keys
+	; keycz: short for "Send's keys commands"
+
+	Send % send_keycz
 }
 
-dev_SendInput(send_keys)
+dev_SendInput(send_keycz)
 {
-	SendInput % send_keys
+	SendInput % send_keycz
 }
 
 dev_SendRaw(rawstr)
@@ -3341,25 +3343,24 @@ dev_IsLetterChar(char, byref is_upper:=false)
 }
 
 
-devx_HookLetterRelay(char, is_shift)
+devx_ConstructShiftLetterKeycz(letter)
 {
-	; [2026-11-06] Used by evernote_Deny_QuickAppskeyC() → _evernote_key_c()
+	; [2026-12-26] Simulate user's Shift+letter keypress effect.
+	; If letter is "e", this function will construct a keycz of "+e" or "{Blind}e" ,
+	; according to whether current Shift is pressed.
+	;
+	; The returned value should be passed to dev_Send() or dev_SendInput(), to achieve the key-press effect.
 
-	ascii := Asc(char)
-	is_capslock_on := GetKeyState("CapsLock", "T")
-	is_flip := is_capslock_on ^ is_shift
-
-	if(is_flip)
-	{
-		if(ascii>=Asc("A") && ascii<=Asc("Z"))
-			char := Chr(ascii+32) ; convert to lower case
-		else if(ascii>=Asc("a") && ascii<=Asc("z"))
-			char := Chr(ascii-32) ; convert to upper case
-	}
-
-	; AmDbg0(Format("Peek '{}'  ascii={} (0x{:X})", char, Asc(char), Asc(char)))
-
-	dev_SendRaw(char)
+	is_Lshift_down := GetKeyState("LShift", "P")
+	is_Rshift_down := GetKeyState("RShift", "P")
+	
+;AmDbg0(Format("Lshift={} , Rshift={}", is_Lshift_down, is_Rshift_down))
+				
+	c := dev_StringLower(SubStr(letter, 1, 1))
+	
+	if(is_Lshift_down or is_Rshift_down)
+		return "{Blind}" letter
+	else
+		return "+" letter
 }
-
 

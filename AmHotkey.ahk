@@ -1192,29 +1192,22 @@ _dev_HotkeyFlex_callback()
 			
 			; Check whether keynamed is a single letter like r or +r , if so, we need to 
 			; determine if to send upper-case or lower-case. If uppercase, add a "+" prefix to sendcompat.
-			isLetterChar := _fxhk_is_keynamed_LetterChar(keynamed, out_is_upper)
-;AmDbg0("isLetterChar=" isLetterChar)
-			if(isLetterChar)
+			theLetterChar := _fxhk_is_keynamed_LetterChar(keynamed, out_is_upper)
+
+			if(theLetterChar)
 			{
-				; Here, keynamed must be `r` or `+r` or `+R` , cannot be `PgUp` etc.
+				; Here, keynamed must be `e` or `+e` , cannot be `PgUp` etc.
 				
 				is_capslock_on := GetKeyState("CapsLock", "T")
 				need_shift := (is_capslock_on ^ out_is_upper) ? true : false
-;AmDbg0(Format("caps={} , upr={} , need_shift={}", is_capslock_on, out_is_upper, need_shift))
-				
-				; Construct correct find AHK `Send` instruction
-				
-				if(SubStr(keynamed, 1, 1)=="+")
+
+				if(need_shift)
 				{
-					; If NOT need_shift, we need to strip off the "+".
-					resend := need_shift ? keynamed : SubStr(keynamed, 2, 1)
-;AmDbg0("[111] resend =" resend)
+					resend := devx_ConstructShiftLetterKeycz(theLetterChar)
+					; -- will get "+e" or "{Blind}e"
 				}
 				else
-				{
-					resend := need_shift ? "+" keynamed : keynamed
-;AmDbg0("[222] resend =" resend)
-				}
+					resend := dev_StringLower(theLetterChar)
 			}
 			else
 			{
@@ -1231,7 +1224,7 @@ _dev_HotkeyFlex_callback()
 				, meet_passthru?"(explicit)":"(implicit)"
 				, resend))
 				
-			Send % resend
+			dev_SendInput(resend)
 		}
 		else
 		{
@@ -1248,7 +1241,7 @@ _dev_HotkeyFlex_callback()
 				, meet_passthru?"(explicit)":"(implicit)"
 				, send_suffix))
 			
-			Send % send_suffix
+			dev_SendInput(send_suffix)
 		}
 	}
 	
@@ -1323,9 +1316,11 @@ fxhk_get_hpcontext(user_keyname, purposename)
 	return context
 }
 
+
 _fxhk_is_keynamed_LetterChar(keynamed, byref out_is_upper)
 {
-	; If keynamed is `+a`, `+b`, `+E` etc, out_is_upper will be true.
+	; If keynamed is `+a`, `+b`, `+E` etc, out_is_upper will be that char(as string),
+	; otherwise, return empty string.
 	; The plus prefix signifies the upper-case fact.
 
 	out_is_upper := false ; assume false, change later
@@ -1335,24 +1330,25 @@ _fxhk_is_keynamed_LetterChar(keynamed, byref out_is_upper)
 	char2 := SubStr(keynamed, 2, 1)
 	
 	if(klen>2)
-		return false
+		return ""
 	else if(klen==2)
 	{
 		if (char1=="+" and dev_IsLetterChar(char2))
 		{
 			out_is_upper := true
-			return true
+			return char2
 		}
 		else
-			return false
+			return ""
 	}
 	else if(klen==1)
 	{
-		return dev_IsLetterChar(char1)
+		return dev_IsLetterChar(char1) ? char1 : ""
 	}
 	else
-		return false
+		return ""
 }
+
 
 _HotkeynameToSendCompat(a__thishotkey)
 {
