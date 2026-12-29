@@ -14,10 +14,14 @@ global g_cmdc_text_cmdconsole := "CMD Console"
 	global g_cmdc_text_Cmd120Prompt := "Cmd width 120 Prompt"
 
 cmdconsole_InitHotkeys()
+cmdconsole_InitMenus()
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 return ; End of auto-execute section.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+#Include %A_LineFile%\..\libs\menu-PasteText.ahk
 
 
 cmdconsole_RightClickTheMainWindow(wait_ctrl_release:=false)
@@ -250,13 +254,19 @@ cmdwin_ScrollOnePage(is_up)
 ;==============================================================
 ; 2014-11-07 ConEmu Window
 ;==============================================================
-#IfWinActive ahk_class VirtualConsoleClass
+
+ConEmu_IsActive()
+{
+	return IsWinClassActive("VirtualConsoleClass") ? true : false
+}
+
+#If ConEmu_IsActive()
 
 ; use F8/F9 to switch to prev/next Tab
 F8:: Send ^{F8} ; ConEmu should set Ctrl+F8 to be "Switch next console".
 F9:: Send ^{F9} ; ConEmu should set Ctrl+F9 to be "Switch previous console".
 
-#IfWinActive
+#If
 
 
 
@@ -477,19 +487,30 @@ cmdconsole_InitHotkeys()
 	dev_DefineHotkeyWithCondition("!Left", "putty_IsActive", "putty_SimuMouseMove", "left", 5)
 	dev_DefineHotkeyWithCondition("!Right", "putty_IsActive", "putty_SimuMouseMove", "right", 5)
 		; [2015-03-28] Strange: Using "<!Up" here will invalidate emeditor.ahk's ``!UP:: Send {UP 10}``
-		
-	; cmdc_SetNewPrompt_AddTrayMenu()
 }
 
 
-cmdc_SetNewPrompt_AddTrayMenu() ; Legacy, not used now
+cmdconsole_InitMenus()
 {
-	; Define submenu item list:
-	Menu, CmdconsoleSubmenu, add, %g_cmdc_text_Cmd100Prompt%, cmdc_Prompt100
-	Menu, CmdconsoleSubmenu, add, %g_cmdc_text_Cmd120Prompt%, cmdc_Prompt120
-	
-	; Attach submenu to main menu
-	Menu, tray, add, %g_cmdc_text_cmdconsole%, :CmdconsoleSubmenu
+	MenuPasteText_Add("wt10_popup", "CMD &diamond prompt"
+		, "prompt $_◆◆◆◆ %USERNAME%@%COMPUTERNAME% [$D $T] $P$_$G ")
+	MenuPasteText_Add("wt10_popup", "CMD &blue-diamand prompt"
+		, "prompt $_🔷🔷🔷🔷 %USERNAME%@%COMPUTERNAME% [$D $T] $P$_$G ")
+	MenuPasteText_Add("wt10_popup", "CMD &orange-diamond prompt"
+		, "prompt $_🔶🔶🔶🔶 %USERNAME%@%COMPUTERNAME% [$D $T] $P$_$G ")
+
+	dev_DefineHotkeyWithCondition("F12", "CmdOrWt10_IsActive", "MenuPasteText_Popup", "wt10_popup")
+}
+
+
+CmdOrWt10_IsActive()
+{
+	return dev_IsExeActive("cmd.exe") or dev_IsExeActive("WindowsTerminal.exe") ? true : false
+}
+
+cmdconsole_IsActive()
+{
+	return IsWinClassActive("ConsoleWindowClass") ? true : false
 }
 
 cmdc_Prompt100()

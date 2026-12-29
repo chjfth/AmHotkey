@@ -1958,6 +1958,31 @@ dev_ControlSend(wintitle, classnn, keys)
 }
 
 
+dev_MenuCreate(menuname)
+{
+	; This "create" function doesn't need to to anything, bcz AHK engine's Menu Add will
+	; create the target menuname instance when referred.
+	; Explicit calling dev_MenuCreate() to mark a location in your code, here creates a new menu.
+}
+
+dev_Menu_CreateEmpty(menuname)
+{
+	dev_Menu_DeleteAll(menuname)
+	
+	Menu, % menuname, Add, "===empty===", dev_nop
+	Menu, % menuname, DeleteAll
+}
+
+dev_Menu_DeleteAll(menuname)
+{
+	try {
+		Menu, % menuname, DeleteAll
+	} catch {
+	}
+}
+
+
+
 dev_MenuAddSepLine(menuname)
 {
 	Menu, % menuname, add
@@ -1967,7 +1992,7 @@ dev_MenuAddItem(menuname, itemtext, target)
 {
 	; To add a menu-item to AHK's systray popup, use menuname="TRAY"
 	; If `target` is a function, caller should write "some_function" as target, i.e. WITH double-quotes.
-	; The `target` can be a function-object resulting from Func("some_function").Bind() .
+	; The `target` can be a function-object resulting from Func("some_function").Bind(xxx) .
 
 	dev_assert(target, "ERROR: dev_MenuAddItem() gets empty 'target' parameter.")
 
@@ -2001,6 +2026,11 @@ dev_MenuShow(menuname, x:="", y:="")
 	Menu, % menuname, show, % x, % y
 }
 
+dev_MenuItem_Enable(menuname, whichitem, TorF)
+{
+	Menu, % menuname, % TorF ? "Enable" : "Disable", % whichitem
+}
+
 dev_MenuRenameItem(menuname, itemtext_old, itemtext_new)
 {
 	Menu, % menuname, rename, % itemtext_old, % itemtext_new
@@ -2011,20 +2041,9 @@ dev_MenuTickItem(menuname, whichitem, is_tick)
 	Menu, % menuname, % is_tick ? "Check" : "Uncheck", % whichitem
 }
 
-dev_Menu_CreateEmpty(menuname)
+dev_Menu_UseErrorLevel(menuname, on_or_off)
 {
-	dev_Menu_DeleteAll(menuname)
-	
-	Menu, % menuname, Add, "===empty===", dev_nop
-	Menu, % menuname, DeleteAll
-}
-
-dev_Menu_DeleteAll(menuname)
-{
-	try {
-		Menu, % menuname, DeleteAll
-	} catch {
-	}
+	Menu, % menuname, UseErrorLevel, % on_or_off ? "" : "Off"
 }
 
 
