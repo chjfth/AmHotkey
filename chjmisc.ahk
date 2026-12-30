@@ -60,7 +60,9 @@ chj_DefineQuickSwitchApps() ; as template for actual users
 	QSA_DefineActivateGroupFlex_Caps("2", "MozillaWindowClass", QSA_NO_WNDCLS_REGEX, "(Firefox|Waterfox)", "Firefox or Waterfox")
 	;QSA_DefineActivateGroup_Caps("2", "MozillaWindowClass", "Firefox") // would share with Active-state Komodo 7
 	
-	QSA_DefineActivateGroup_Caps("d", "ConsoleWindowClass", "CMD")
+	;QSA_DefineActivateGroup_Caps("d", "ConsoleWindowClass", "CMD")
+	QSA_DefineActivateGroup_ExeList("CapsLock & d", "CMD.exe", "powershell.exe", "WindowsTerminal.exe")
+
 ;	QSA_DefineActivateGroup_Caps("q", "TXGuiFoundation", "QQ")
 	QSA_DefineActivateGroup_Caps("h", "HH Parent", "CHM viewer")
 

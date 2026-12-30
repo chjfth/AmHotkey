@@ -266,33 +266,30 @@ MyActivateGroup(suffixkey, groupname, winclass, wincls_regex, title_regex, appde
 }
 
 
-dev_MyActivateGroupByBooleanFunc(funcname, suffixkey="")
+dev_MyActivateGroupByBooleanFunc(_groupname, funcware, suffixkey="")
 {
-	; 2022.08.08 : Check all HWNDs on current system, If funcname(hwnd) returns true, then this hwnd
-	; is considered in the group (the group is identified by funcname), then one of the hwnds in 
+	; [2026-12-30] Iterate through all HWNDs. If funcware(hwnd) returns true, then this hwnd
+	; is considered in the group (the group is identified by _groupname), then one of the hwnds in 
 	; this group is activated.
-	; Flexibility: A specific hwnd can be matched against different funcname-s, at the same time.
+	; Flexibility: A specific hwnd can be matched against multiple funcwares, at the same time.
 	
 	if QSA_IsFastTyping(suffixkey)
 		return
 	
-	if(not funcname)
-	{
-		errmsg := "Error: Input parameter funcname is null!" . "`n`nCallstack below:`n`n" . dev_getCallStackEx()
-		dev_MsgBoxError(errmsg)
-		return
-	}
+	fnso := make_solo_callable(funcware)
+	dev_assert(fnso, Format("In dev_MyActivateGroupByBooleanFunc(), make_solo_callable() returns empty object for _groupname='{}'", _groupname))
 	
-	groupname := "groupbbf_" . funcname
+	groupname := "group_bbf_" . _groupname
+;	AmDbg0("####### groupname= " groupname)
 	
 	WinGet, hwnds, LIST
 	Loop, %hwnds% 
 	{
 		hwnd := hwnds%A_Index%
 
-		if(%funcname%(hwnd))
+		if(%funcware%(hwnd))
 		{
-			AddHwndToWingroup(hwnd, groupname) ; inside: calls GroupAdd
+			AddHwndToWingroup(hwnd, groupname) ; inside: calls GroupAdd()
 		}
 	}
 	
@@ -302,18 +299,18 @@ dev_MyActivateGroupByBooleanFunc(funcname, suffixkey="")
 	if(ErrorLevel) ; check for false ErrorLevel
 	{
 		; Cope with a weird behavior of Autohotkey: If [there is only one HWND in current group and 
-		; it had been in activated state], ErrorLevel will be asserted here. 
+		; it had been in activated state], ErrorLevel will be non-zero here. 
 		; We sure should consider this success.
 		;
 		WinGet, Awinid, ID, A
-		if(%funcname%(Awinid))
+		if(%funcware%(Awinid))
 		{
-			dev_TooltipAutoClear(Format("The only window matching ""{1}()"" had already been activated.", funcname), 1000)
+			dev_TooltipAutoClear(Format("The only window group ""{}"" has already been activated.", _groupname), 2000)
 		}
 		else
 		{
 			; Really no matched window is found.
-			dev_MsgBoxInfo("dev_MyActivateGroupByBooleanFunc(): Cannot find any window matching the function: `n`n" . funcname . "()")
+			dev_TooltipAutoClear("Unexpect: Cannot find any window matching window group: " _groupname)
 			return
 		}
 	}
@@ -322,6 +319,22 @@ dev_MyActivateGroupByBooleanFunc(funcname, suffixkey="")
 	MouseMoveInActiveWindow(0.5, 0.5)
 }
 
+_dev_IsHwndInExelist(exenames, hwnd)
+{
+	for index,exename in exenames
+	{
+		if(dev_IsExe_byHwnd(exename, hwnd))
+			return true
+	}
+	return false
+}
+
+QSA_DefineActivateGroup_ExeList(hotkey, exenames*)
+{
+	fnso := make_solo_callable("_dev_IsHwndInExelist", exenames)
+	
+	dev_DefineHotkey(hotkey, "dev_MyActivateGroupByBooleanFunc", "CMD_or_WindowsTerminal", fnso, "d")
+}
 
 QSA_make_group_name(iname)
 {
@@ -382,7 +395,7 @@ QSA_DefineActivateGroupFlex(hotkey, suffixkey, winclass, wincls_regex, title_reg
 
 QSA_DefineActivateGroupFlex_Caps(suffixkey, winclass, wincls_regex, title_regex, appdesc)
 {
-	QSA_DefineActivateGroupFlex("CapsLock & " . suffixkey, suffixkey, winclass, wincls_regex, title_regex, appdesc)
+	QSA_DefineActivateGroupFlex("CapsLock & " suffixkey, suffixkey, winclass, wincls_regex, title_regex, appdesc)
 }
 
 MyActivateWindowGroupFlex(winclass, wincls_regex, title_regex, appdesc) ; Flex: flexible
@@ -401,12 +414,15 @@ MyActivateWindowGroupFlex(winclass, wincls_regex, title_regex, appdesc) ; Flex: 
 }
 
 
+
 example_DefineQuickSwitchApps() ; as template for actual users
 {
 	QSA_DefineActivateGroup_Caps("/", "Notepad", "Notepad")
 	QSA_DefineActivateGroupFlex_Caps("1", "Chrome_WidgetWin_1", QSA_NO_WNDCLS_REGEX, "(Google Chrome|Comodo Dragon)$", "Google Chrome")
 	
-	QSA_DefineActivateGroup_Caps("d", "ConsoleWindowClass", "CMD")
+	; QSA_DefineActivateGroup_Caps("d", "ConsoleWindowClass", "CMD")
+	; or
+	;xxx dev_DefineHotkey("CapsLock & d", "dev_MyActivateGroupByBooleanFunc",  )
 
 	QSA_DefineActivateGroup_Caps("w", "CabinetWClass", "Windows Explorer")
 

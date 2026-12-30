@@ -257,7 +257,7 @@ dev_IsCallable(funcware)
 dev_which_functype(funcware)
 {
 	; [2024-04-17] A gross triage of three different function(callable) types.
-	; If the input funcware is really a legal callable of one of the three type,
+	; If the input funcware is really a legal callable of one of the three types,
 	; dev_which_functype() should give correct result. 
 	; But if user passes in a casual object, this function may return 
 	; false positive. For example, a dict or array object will produce "fbobj".
@@ -315,7 +315,17 @@ make_solo_callable(funcware, args*)
 	; callable object, so that you can use that callable in 
 	; SetTimer, Menu, etc.
 	;
-	; One exception: if funcware is already a BoundFunc-object, `args` cannot be further bounded.
+	; One exception: If funcware is already a BoundFunc-object, `args` cannot be further bounded.
+	;
+	; Usage: If function foo() wants to accept a callback routine(via parameter `funcware`) 
+	; in any-of-the-3-forms and do the callback  in foo()'s body. 
+	; foo() can: At entrance, do 
+	;		fnso := make_solo_callable(funcware, ...paramset1...)
+	; then in later code, invoke the callback in unified form:
+	;		%fnso%(...paramset2...)
+	;
+	; So the net effect is:
+	;		user_passed_in_funcware(...paramset1..., ...paramset2...)
 
 	fnout := funcware
 	
@@ -2193,20 +2203,19 @@ dev_IsExeRunning(exename)
 	}
 }
 
-dev_IsExeActive(exefile)
+dev_IsExe_byHwnd(exefile, hwnd)
 {
-	; exefilename sample :
+	; exefile sample :
 	; 	"notepad.exe"
 	; or 
 	;   "D:\portableapps\MPC-HC-Portable\App\MPC-HC\mpc-hc.exe"
 	
-	Awinid := dev_GetActiveHwnd() ; cache active window unique id
-	WinGet, exepath, ProcessPath, ahk_id %Awinid%
+	WinGet, exepath, ProcessPath, ahk_id %hwnd%
 
 	if(InStr(exefile, "\"))
 	{
 		; consider exefile as fullpath, need exact match
-		if(exepath==exefile)
+		if(dev_StrIsEqualI(exepath, exefile))
 			return true
 		else
 			return false
@@ -2214,12 +2223,19 @@ dev_IsExeActive(exefile)
 	else
 	{
 		; consider exefile as filenam only, match only final component.
-		if( StrIsEndsWith(exepath, "\" . exefile) )
+		if( StrIsEndsWith(dev_StringUpper(exepath), dev_StringUpper("\" exefile)) )
 			return true
 		else
 			return false
 	}
 }
+
+dev_IsExeActive(exefile)
+{
+	Awinid := dev_GetActiveHwnd() ; cache active window unique id
+	return dev_IsExe_byHwnd(exefile, Awinid)
+}
+
 
 dev_WinGetTitle_byHwnd(winid)
 {
@@ -2475,6 +2491,16 @@ dev_GetClassNameFromHwnd(hwnd)
 	else
 		return classname
 */
+}
+
+dev_IsWinClass_byHwnd(input_classname, hwnd)
+{
+	Awinid := dev_GetActiveHwnd() ; cache active window unique id
+	classname := dev_GetClassNameFromHwnd(hwnd)
+	if(not classname)
+		return false
+	
+	return classname==input_classname ? true : false
 }
 
 GetActiveClassnnFromXY(x, y)
@@ -2934,9 +2960,9 @@ dev_StartTimerPeriodicEx(millisec, is_exec_now, funcware, callback_args*)
 		return ""
 	}
 	
-	fnobj := make_solo_callable(funcware, callback_args*)
+	fnobj := make_solo_callable(funcware, callback_args*) ; [2026-12-30] maybe rename fnobj to fnso ?
 	
-	dev_assert(fnobj, Format("make_solo_callable() returns empty object for funcware='{}'", funcware))
+	dev_assert(fnobj, Format("In dev_StartTimerPeriodicEx(): make_solo_callable() returns empty object for funcware='{}'", funcware))
 	
 	if(is_exec_now)
 		%fnobj%()
