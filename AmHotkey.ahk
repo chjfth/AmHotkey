@@ -1611,7 +1611,7 @@ fxhk_DefineComboHotkeyCond(prefix_keyname, suffix_keyname, fn_cond, fn_act, act_
 ; Encapsulation for 2015 old "Define hotkey functions".
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-dev_DefineHotkey(hk, fn_name, args*) ; old 2015
+dev_DefineHotkey(hk, fn_name, args*) ; 2015 old name
 {
 	dev_assert(StrLen(hk)>0)
 	dev_assert(StrLen(fn_name)>0) ; fn_name must be a string function name
@@ -1624,7 +1624,7 @@ dev_DefineHotkey(hk, fn_name, args*) ; old 2015
 		, fn_name, args*)
 }
 
-dev_UnDefineHotkey(hk, fn_name)  ; old 2015
+dev_UnDefineHotkey(hk, fn_name)  ; 2015 old name
 {
 	dev_assert(StrLen(fn_name)>0) ; fn_name must be a string function name
 
@@ -1638,7 +1638,7 @@ _purposename_old2015(fn_name, fn_cond)
 	return Format("{}.if.{}", fn_name, fn_cond)
 }
 
-dev_DefineHotkeyWithCondition(hk, fn_cond, fn_name, args*) ; old 2015
+dev_DefineHotkeyWithCondition(hk, fn_cond, fn_name, args*) ; 2015 old name
 {
 	dev_assert(StrLen(hk)>0)
 	dev_assert(StrLen(fn_cond)>0) ; condition must be a string function name
@@ -1655,7 +1655,7 @@ dev_DefineHotkeyWithCondition(hk, fn_cond, fn_name, args*) ; old 2015
 }
 
 
-dev_UnDefineHotkeyWithCondition(hk, fn_cond, fn_name) ; old 2015
+dev_UnDefineHotkeyWithCondition(hk, fn_cond, fn_name) ; 2015 old name
 {
 	dev_assert(StrLen(hk)>0)
 	dev_assert(StrLen(fn_cond)>0) ; condition must be a string function name
